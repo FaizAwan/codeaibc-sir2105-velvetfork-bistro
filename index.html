@@ -1,32 +1,157 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VelvetFork Bistro — Modern European restaurant | Prague</title>
-<meta name="description" content="Seasonal tasting menus in the old town">
-<link rel="stylesheet" href="styles.css"></head><body>
-<header><div class="logo">VelvetFork<span>Bistro</span></div>
-<button id="cartBtn">Cart (0)</button></header>
-<main><section class="hero"><div class="badge">Prague · Europe</div>
-<h1>Seasonal tasting menus in the old town</h1><p>VelvetFork Bistro — Modern European restaurant. Prices in euro (€). Order on WhatsApp, we reply within one working day.</p></section>
-<section class="slider" id="slider" aria-label="Featured slider"><div id="slides"></div>
-<button class="arrow" id="prev" aria-label="Previous">‹</button><button class="arrow" id="next" aria-label="Next">›</button>
-<div id="dots"></div></section>
-<p id="countdown">Deal ends soon</p>
-<div class="toolbar"><input id="search" type="search" placeholder="Search…" aria-label="Search">
-<select id="sort" aria-label="Sort"><option value="featured">Featured</option><option value="low">Price: low to high</option>
-<option value="high">Price: high to low</option><option value="name">Name A–Z</option></select></div>
-<div class="toolbar" id="cats"></div><p id="count"></p>
-<section class="grid" id="grid"></section>
-<section class="testis"><h2>What customers say</h2>
-<p class="testi on">“Beautiful quality and fast, friendly service.” — Anna, Prague</p>
-<p class="testi">“Ordered on WhatsApp, everything arrived exactly as described.” — Jonas, Berlin</p>
-<p class="testi">“My favourite local find this year. Highly recommended.” — Sofia, Milan</p></section>
-<section class="admin"><h2>Admin — add item</h2><p>Saved in this browser only (localStorage). Real shared admin needs a backend.</p>
-<form id="adminForm"><input id="aName" placeholder="Item name" required><input id="aCat" placeholder="Category">
-<input id="aPrice" type="number" min="0" step="0.01" placeholder="Price €"><input id="aDesc" placeholder="Short description">
-<button type="submit">Add item</button></form></section></main>
-<aside id="drawer"><h2>Your cart</h2><div id="cartItems"></div>
-<p id="cartTotal"></p><button id="checkout">Order on WhatsApp</button></aside>
-<div id="qv"><div id="qvCard"><button id="qvClose" aria-label="Close">×</button><div id="qvBody"></div></div></div>
-<footer><strong>VelvetFork Bistro</strong> · Prague · WhatsApp: +92 301 2481127 ·
-Email: <a href="mailto:aibcsuleman2105@gmail.com">aibcsuleman2105@gmail.com</a><br>Demo storefront — orders are confirmed on WhatsApp before payment.</footer>
-<script src="data.js"></script><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VelvetFork Bistro — Prague</title>
+<meta name="description" content="Seasonal tasting menus in Prague's old town. Build your own menu, course by course.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Playfair+Display:ital,wght@1,400;1,500;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="nav">
+  <a class="brand" href="#top">VELVET<em>fork</em></a>
+  <nav id="nav-links">
+    <a href="#builder">Tasting Menu</a>
+    <a href="#menu">Menu</a>
+    <a href="#story">Story</a>
+    <a href="#reserve">Reserve</a>
+  </nav>
+  <div class="nav-actions">
+    <button id="cart-btn" aria-label="Your menu">Plate <span id="cart-badge">0</span></button>
+    <button id="burger" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<div class="hero-pin" id="top">
+  <section class="hero" id="hero">
+    <img class="hero-img" id="hero-img" src="assets/hero.webp" alt="Signature plated dish at VelvetFork">
+    <div class="hero-shade" id="hero-shade"></div>
+    <div class="hero-text" id="hero-text">
+      <p class="eyebrow">Prague · Old Town · Est. 2016</p>
+      <h1>DINNER,<br>COMPOSED <em>like music.</em></h1>
+      <p class="hero-sub">Seasonal tasting menus, built course by course — by our chef, or by you.</p>
+      <div class="hero-btns">
+        <a href="#builder" class="btn gold">Build your menu</a>
+        <a href="#reserve" class="btn ghost">Reserve a table</a>
+      </div>
+    </div>
+    <div class="hero-meta" id="hero-meta"><span>Tue–Sun</span><span>17:00 – 23:00</span><span>24 seats</span></div>
+  </section>
+</div>
+
+<div class="marquee"><div class="marquee-track">
+  <span>Seasonal tasting</span><i>◆</i><span>Chef's counter</span><i>◆</i><span>Natural wine</span><i>◆</i><span>Old Town Prague</span><i>◆</i>
+  <span>Seasonal tasting</span><i>◆</i><span>Chef's counter</span><i>◆</i><span>Natural wine</span><i>◆</i><span>Old Town Prague</span><i>◆</i>
+</div></div>
+
+<section class="builder" id="builder">
+  <div class="sec-head reveal">
+    <p class="eyebrow">Tasting Menu Builder</p>
+    <h2>COMPOSE <em>your evening.</em></h2>
+    <p>Add courses and watch your plate fill. <span id="capacity-note">The plate holds up to 7 courses.</span></p>
+  </div>
+  <div class="builder-grid">
+    <div class="builder-left">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-cat="starters">Starters</button>
+        <button class="tab" data-cat="mains">Mains</button>
+        <button class="tab" data-cat="desserts">Desserts</button>
+      </div>
+      <div id="course-list"></div>
+    </div>
+    <aside class="plate-panel">
+      <div class="plate-wrap">
+        <div class="plate" id="plate">
+          <div class="plate-ring"></div>
+          <div class="plate-center" id="plate-center"><strong id="plate-count">0</strong><span>courses</span></div>
+        </div>
+      </div>
+      <div class="plate-info">
+        <div class="plate-row"><span>Menu total</span><strong id="plate-total">€0</strong></div>
+        <div class="progress"><div id="progress-bar"></div></div>
+        <p id="plate-hint">Add at least 3 courses to reserve.</p>
+        <ul id="plate-list"></ul>
+        <button id="reserve-btn" class="btn gold full" disabled>Reserve this menu</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="menu-sec" id="menu">
+  <div class="sec-head row reveal">
+    <div>
+      <p class="eyebrow">À La Carte</p>
+      <h2>TONIGHT AT <em>VelvetFork</em></h2>
+    </div>
+    <div class="rail-btns">
+      <button id="rail-prev" aria-label="Previous">←</button>
+      <button id="rail-next" aria-label="Next">→</button>
+    </div>
+  </div>
+  <div class="rail" id="rail"></div>
+  <p class="rail-hint">Drag or use the arrows</p>
+</section>
+
+<section class="story" id="story">
+  <div class="story-img reveal"><img src="assets/chef.webp" alt="Chef plating a dish"></div>
+  <div class="story-text reveal">
+    <p class="eyebrow">Our Story</p>
+    <h2>TWENTY-FOUR SEATS.<br><em>One quiet kitchen.</em></h2>
+    <p>VelvetFork began as a single counter off a Prague side street. We still cook the same way: a short menu, changed with the market, plated by the same hands that greet you at the door.</p>
+    <p>No music loud enough to shout over. No dish that needs explaining twice. Just the season, on a plate.</p>
+    <div class="stats">
+      <div><strong>24</strong><span>seats nightly</span></div>
+      <div><strong>9</strong><span>years in Old Town</span></div>
+      <div><strong>1</strong><span>menu, changed weekly</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="gallery">
+  <figure class="reveal"><img src="assets/interior.webp" alt="Dining room"><figcaption>The dining room</figcaption></figure>
+  <figure class="reveal"><img src="assets/dish2.webp" alt="Signature dish"><figcaption>Signature course</figcaption></figure>
+  <figure class="reveal"><img src="assets/scallops.webp" alt="Seared scallops"><figcaption>From the counter</figcaption></figure>
+</section>
+
+<section class="reserve" id="reserve">
+  <img class="reserve-bg" src="assets/interior.webp" alt="">
+  <div class="reserve-shade"></div>
+  <div class="reserve-card reveal">
+    <p class="eyebrow">Reservations</p>
+    <h2>RESERVE <em>your table</em></h2>
+    <p id="reserve-summary">Evenings only, two seatings.</p>
+    <form id="reserve-form">
+      <label>Name<input required id="r-name" placeholder="Your name"></label>
+      <div class="form-row">
+        <label>Date<input required type="date" id="r-date"></label>
+        <label>Time<select id="r-time"><option>17:30</option><option>19:00</option><option>20:30</option><option>21:30</option></select></label>
+        <label>Guests<select id="r-guests"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      </div>
+      <button class="btn gold full" type="submit">Send reservation on WhatsApp</button>
+      <p class="demo-note">This opens WhatsApp with your details filled in — nothing is booked until the restaurant confirms.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="brand">VELVET<em>fork</em></div>
+  <p>Old Town, Prague · Tue–Sun 17:00–23:00</p>
+  <p><a href="https://wa.me/923012481127">WhatsApp 0301-2481127</a> · <a href="mailto:aibcsuleman2105@gmail.com">aibcsuleman2105@gmail.com</a></p>
+</footer>
+
+<div id="drawer-shade"></div>
+<aside id="drawer" aria-label="Your tasting menu">
+  <div class="drawer-head"><h3>Your <em>plate</em></h3><button id="drawer-close" aria-label="Close">✕</button></div>
+  <ul id="drawer-list"></ul>
+  <p id="drawer-empty">Your plate is empty. Add a course to begin.</p>
+  <div class="drawer-foot">
+    <div class="plate-row"><span>Total</span><strong id="drawer-total">€0</strong></div>
+    <button id="drawer-reserve" class="btn gold full" disabled>Reserve this menu</button>
+  </div>
+</aside>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

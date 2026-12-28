@@ -1,87 +1,181 @@
+const COURSES = [
+  {id:'scallops', cat:'starters', name:'Seared Scallops', desc:'Brown butter, cauliflower silk, oscietra', price:24, img:'assets/scallops.webp'},
+  {id:'garden', cat:'starters', name:'Garden on a Plate', desc:'Charred greens, herb oil, sourdough crisp', price:16, img:'assets/starter.jpg'},
+  {id:'signature', cat:'starters', name:'Chef’s Signature', desc:'The course that built our name, changed weekly', price:21, img:'assets/dish2.webp'},
+  {id:'duck', cat:'mains', name:'Duck, Beet & Cherry', desc:'Dry-aged breast, glazed beetroot, thyme jus', price:38, img:'assets/duck.webp'},
+  {id:'counter', cat:'mains', name:'From the Counter', desc:'Market fish, fennel, brown shrimp butter', price:34, img:'assets/hero.webp'},
+  {id:'room', cat:'mains', name:'Dining Room Classic', desc:'Slow beef, smoked marrow, red wine', price:36, img:'assets/interior.webp'},
+  {id:'chocolate', cat:'desserts', name:'Dark Chocolate & Salt', desc:'70% ganache, olive oil, smoked salt', price:14, img:'assets/dessert.jpg'},
+  {id:'chef-dessert', cat:'desserts', name:'Chef’s Sweet Finish', desc:'Whatever the kitchen is proudest of tonight', price:13, img:'assets/chef.webp'},
+];
+const MAX_COURSES = 7, MIN_COURSES = 3;
+const plate = new Map();
+const $ = s => document.querySelector(s);
+const eur = n => '€' + n;
 
-const KEY='04-velvetfork-bistro-admin-items'; const WA='923012481127';
-let cart=[]; let items=[...window.SITE_ITEMS];
-try{ const saved=JSON.parse(localStorage.getItem(KEY)||'[]'); items=items.concat(saved);}catch(e){}
-const $=s=>document.querySelector(s);
-function money(n){return '€'+Number(n).toLocaleString('en-IE');}
-function cats(){return ['All',...new Set(items.map(i=>i.cat))];}
-function renderCats(){ $('#cats').innerHTML=cats().map(c=>`<button class="chip" data-cat="${c}">${c}</button>`).join('');
- document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();});
- const first=document.querySelector('.chip'); if(first)first.classList.add('on'); }
-function current(){ const q=($('#search').value||'').toLowerCase();
- const cat=(document.querySelector('.chip.on')||{}).dataset?.cat||'All';
- let list=items.filter(i=>(cat==='All'||i.cat===cat)&&(i.name+' '+i.cat+' '+i.desc).toLowerCase().includes(q));
- const pr=$('#priceRange'); if(pr) list=list.filter(i=>i.price<=Number(pr.value));
- const s=$('#sort').value; if(s==='low')list.sort((a,b)=>a.price-b.price); if(s==='high')list.sort((a,b)=>b.price-a.price);
- if(s==='name')list.sort((a,b)=>a.name.localeCompare(b.name)); return list; }
-function render(){ const list=current();
- $('#grid').innerHTML=list.length?list.map(i=>`<article class="card reveal"><button class="wish heart" aria-label="Wishlist" onclick="toggleWish('${i.name.replace(/'/g,"\\'")}',this)">${wishlist().includes(i.name)?'♥':'♡'}</button><div class="art" onclick="quickView('${i.name.replace(/'/g,"\\'")}')">${i.emoji||'✦'}</div>
- <span class="tag">${i.cat}</span><h3>${i.name}</h3><p>${i.desc}</p>
- <div class="row"><strong>${i.price===0?'Free':money(i.price)}</strong>
- <button onclick="addToCart('${i.name.replace(/'/g,"\\'")}',${i.price})">${window.SITE_MODE==='booking'?'Book':'Add to cart'}</button></div></article>`).join('')
- :'<p class="empty">No results. Try another search.</p>';
- $('#count').textContent=list.length+' items'; }
-function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); requestAnimationFrame(()=>t.classList.add('show')); setTimeout(()=>{t.classList.remove('show'); setTimeout(()=>t.remove(),300);},2400); }
-function addToCart(name,price){ const f=cart.find(c=>c.name===name); if(f)f.qty++; else cart.push({name,price,qty:1}); renderCart(); toast(name+' added'); }
-const WKEY='04-velvetfork-bistro-wishlist';
-function wishlist(){ try{return JSON.parse(localStorage.getItem(WKEY)||'[]');}catch(e){return[];} }
-function toggleWish(name,btn){ let w=wishlist(); const on=w.includes(name);
- w=on?w.filter(x=>x!==name):[...w,name]; localStorage.setItem(WKEY,JSON.stringify(w));
- if(btn){btn.textContent=w.includes(name)?'♥':'♡'; btn.classList.toggle('on',w.includes(name));}
- toast(on?'Removed from wishlist':'Saved to wishlist'); }
-function quickView(name){ const i=items.find(x=>x.name===name); if(!i)return;
- $('#qvBody').innerHTML=`<div class="art">${i.emoji||'✦'}</div><span class="tag">${i.cat}</span><h3>${i.name}</h3><p>${i.desc}</p><p><strong>${i.price===0?'Free':money(i.price)}</strong></p><div class="row"><button onclick="addToCart('${i.name.replace(/'/g,"\\'")}',${i.price})">${window.SITE_MODE==='booking'?'Book now':'Add to cart'}</button><button class="wish" onclick="toggleWish('${i.name.replace(/'/g,"\\'")}',this)">${wishlist().includes(i.name)?'♥':'♡'}</button></div>`;
- $('#qv').classList.add('open'); }
-function renderCart(){ const n=cart.reduce((a,c)=>a+c.qty,0), total=cart.reduce((a,c)=>a+c.qty*c.price,0);
- $('#cartBtn').textContent=`Cart (${n}) · ${money(total)}`;
- $('#cartItems').innerHTML=cart.length?cart.map((c,i)=>`<div class="row"><span>${c.name} × ${c.qty}</span><span>${money(c.price*c.qty)} <button onclick="removeItem(${i})">×</button></span></div>`).join(''):'<p>Your cart is empty.</p>';
- $('#cartTotal').textContent='Total: '+money(total); }
-function removeItem(i){cart.splice(i,1);renderCart();}
-function checkout(){ if(!cart.length){alert('Cart is empty');return;}
- const lines=cart.map(c=>`• ${c.name} × ${c.qty} = ${money(c.price*c.qty)}`);
- const total=cart.reduce((a,c)=>a+c.qty*c.price,0);
- const msg=`Hello VelvetFork Bistro, I would like to order/book:\n${lines.join('\n')}\nTotal: ${money(total)}\nName: \nAddress/Date: `;
- window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank'); }
-document.addEventListener('DOMContentLoaded',()=>{ renderCats(); render(); renderCart();
- $('#search').addEventListener('input',render); $('#sort').addEventListener('change',render);
- $('#cartBtn').onclick=()=>$('#drawer').classList.toggle('open');
- $('#checkout').onclick=checkout;
- // Featured slider: auto-play, arrows, dots, swipe
- const slides=items.slice(0,4); let cur=0, timer;
- $('#slides').innerHTML=slides.map((i,n)=>`<div class="slide${n===0?' on':''}"><div class="slideArt">${i.emoji||'✦'}</div><div><span class="tag">Featured · ${i.cat}</span><h2>${i.name}</h2><p>${i.desc}</p><strong>${i.price===0?'Free':money(i.price)}</strong> <button onclick="quickView('${i.name.replace(/'/g,"\\'")}')">Quick view</button></div></div>`).join('');
- $('#dots').innerHTML=slides.map((_,n)=>`<button class="dot${n===0?' on':''}" aria-label="Slide ${n+1}"></button>`).join('');
- function go(n){ cur=(n+slides.length)%slides.length;
-   document.querySelectorAll('.slide').forEach((el,k)=>el.classList.toggle('on',k===cur));
-   document.querySelectorAll('.dot').forEach((el,k)=>el.classList.toggle('on',k===cur)); }
- function auto(){ clearInterval(timer); timer=setInterval(()=>go(cur+1),3500); }
- $('#prev').onclick=()=>{go(cur-1);auto();}; $('#next').onclick=()=>{go(cur+1);auto();};
- document.querySelectorAll('.dot').forEach((d,n)=>d.onclick=()=>{go(n);auto();});
- let tx=null; const sl=$('#slider');
- sl.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
- sl.addEventListener('touchend',e=>{ if(tx===null)return; const dx=e.changedTouches[0].clientX-tx;
-   if(Math.abs(dx)>40) go(cur+(dx<0?1:-1)); tx=null; auto(); },{passive:true});
- sl.addEventListener('mouseenter',()=>clearInterval(timer)); sl.addEventListener('mouseleave',auto); auto();
- // Reveal on scroll
- const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:.12});
- document.querySelectorAll('.reveal,.hero').forEach(el=>io.observe(el));
- const mo=new MutationObserver(()=>document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el)));
- mo.observe($('#grid'),{childList:true});
- // Countdown deal (if present)
- const cd=$('#countdown'); if(cd){ const end=Date.now()+1000*60*60*26;
-   setInterval(()=>{ let d=Math.max(0,end-Date.now()); const h=Math.floor(d/3.6e6),m=Math.floor(d%3.6e6/6e4),sec=Math.floor(d%6e4/1e3);
-     cd.textContent=`Deal ends in ${h}h ${String(m).padStart(2,'0')}m ${String(sec).padStart(2,'0')}s`; },1000); }
- // Testimonial slider (if present)
- const ts=document.querySelectorAll('.testi'); if(ts.length){ let ti=0;
-   setInterval(()=>{ ts[ti].classList.remove('on'); ti=(ti+1)%ts.length; ts[ti].classList.add('on'); },4200); }
- const pr=$('#priceRange'); if(pr){ const lab=$('#priceLabel');
-   const upd=()=>{lab.textContent='Max €'+Number(pr.value).toLocaleString('en-IE'); render();};
-   pr.addEventListener('input',upd); lab.textContent='Max €'+Number(pr.value).toLocaleString('en-IE'); }
- $('#qvClose').onclick=()=>$('#qv').classList.remove('open');
- $('#qv').addEventListener('click',e=>{if(e.target.id==='qv')e.target.classList.remove('open');});
- $('#adminForm').addEventListener('submit',e=>{e.preventDefault();
-  const item={name:$('#aName').value.trim(),cat:$('#aCat').value.trim()||'New',price:Number($('#aPrice').value||0),desc:$('#aDesc').value.trim(),emoji:'✦'};
-  if(!item.name)return; items.push(item);
-  let saved=[]; try{saved=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(err){}
-  saved.push(item); localStorage.setItem(KEY,JSON.stringify(saved));
-  e.target.reset(); renderCats(); render(); toast('Item added (saved in this browser)');});
+/* ---------- Nav ---------- */
+const nav = $('#nav');
+addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 60), {passive:true});
+$('#burger').onclick = () => $('#nav-links').classList.toggle('open');
+
+/* ---------- Pinned hero scroll-zoom ---------- */
+const heroPin = $('.hero-pin'), heroImg = $('#hero-img'), heroText = $('#hero-text'),
+      heroShade = $('#hero-shade'), heroMeta = $('#hero-meta');
+let ticking = false;
+function heroZoom(){
+  const total = heroPin.offsetHeight - innerHeight;
+  const p = Math.min(1, Math.max(0, scrollY / total));
+  heroImg.style.transform = `scale(${1.02 + p * 0.55})`;
+  heroImg.style.objectPosition = `center ${62 - p * 14}%`;
+  const fade = Math.max(0, 1 - p * 1.9);
+  heroText.style.opacity = fade;
+  heroText.style.transform = `translateY(${-p * 90}px)`;
+  heroMeta.style.opacity = fade;
+  heroShade.style.background = `linear-gradient(180deg,rgba(18,16,13,${.55 + p*.3}),rgba(18,16,13,${.08 + p*.35}) 38%,rgba(18,16,13,.92) 88%)`;
+  ticking = false;
+}
+addEventListener('scroll', () => { if(!ticking){ ticking = true; requestAnimationFrame(heroZoom); } }, {passive:true});
+heroZoom();
+
+/* ---------- Reveal on scroll ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+}), {threshold:.14});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ---------- Toast ---------- */
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2400);
+}
+
+/* ---------- Builder ---------- */
+let activeCat = 'starters';
+function renderCourses(){
+  $('#course-list').innerHTML = COURSES.filter(c => c.cat === activeCat).map(c => `
+    <article class="course">
+      <img src="${c.img}" alt="${c.name}" loading="lazy">
+      <div class="course-info"><h3>${c.name}</h3><p>${c.desc}</p></div>
+      <span class="course-price">${eur(c.price)}</span>
+      <button class="add-btn ${plate.has(c.id) ? 'added' : ''}" data-id="${c.id}"
+        aria-label="${plate.has(c.id) ? 'Remove' : 'Add'} ${c.name}">${plate.has(c.id) ? '✓' : '+'}</button>
+    </article>`).join('');
+  document.querySelectorAll('.add-btn').forEach(b => b.onclick = () => toggleCourse(b.dataset.id));
+}
+$('#tabs').addEventListener('click', e => {
+  const tab = e.target.closest('.tab'); if(!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active'); activeCat = tab.dataset.cat; renderCourses();
+});
+
+function toggleCourse(id){
+  const c = COURSES.find(x => x.id === id);
+  if(plate.has(id)){ plate.delete(id); toast(c.name + ' removed'); }
+  else{
+    if(plate.size >= MAX_COURSES){ toast('Your plate is full — ' + MAX_COURSES + ' courses maximum'); return; }
+    plate.set(id, c); toast(c.name + ' added to your plate');
+  }
+  renderCourses(); renderPlate(true);
+}
+
+function renderPlate(bump){
+  const items = [...plate.values()];
+  const total = items.reduce((s,c) => s + c.price, 0);
+  $('#plate-count').textContent = items.length;
+  $('#plate-total').textContent = eur(total);
+  $('#drawer-total').textContent = eur(total);
+  $('#progress-bar').style.width = Math.min(100, items.length / MIN_COURSES * 100) + '%';
+  const badge = $('#cart-badge');
+  badge.textContent = items.length;
+  if(bump){ badge.classList.add('bump'); setTimeout(() => badge.classList.remove('bump'), 320); }
+
+  const hint = $('#plate-hint'), note = $('#capacity-note');
+  if(items.length === 0){ hint.textContent = 'Add at least 3 courses to reserve.'; note.textContent = 'The plate holds up to 7 courses.'; }
+  else if(items.length < MIN_COURSES){ hint.textContent = `Add ${MIN_COURSES - items.length} more course${MIN_COURSES - items.length > 1 ? 's' : ''} to reserve.`; note.textContent = `${MAX_COURSES - items.length} places left on your plate.`; }
+  else if(items.length >= MAX_COURSES){ hint.textContent = 'A full plate. The kitchen will be impressed.'; note.textContent = 'Your plate is full.'; }
+  else{ hint.textContent = 'Beautiful. Reserve it, or keep composing.'; note.textContent = `${MAX_COURSES - items.length} places left on your plate.`; }
+
+  const li = c => `<li><span>${c.name}</span><span>${eur(c.price)} <button class="remove" data-remove="${c.id}" aria-label="Remove ${c.name}">✕</button></span></li>`;
+  $('#plate-list').innerHTML = items.map(li).join('');
+  $('#drawer-list').innerHTML = items.map(li).join('');
+  $('#drawer-empty').style.display = items.length ? 'none' : 'block';
+  document.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => toggleCourse(b.dataset.remove));
+
+  const plateEl = $('#plate');
+  plateEl.querySelectorAll('.plate-item').forEach(el => el.remove());
+  items.forEach((c,i) => {
+    const img = document.createElement('img');
+    img.src = c.img; img.alt = c.name; img.className = 'plate-item';
+    const angle = (i / Math.max(items.length,1)) * Math.PI * 2 - Math.PI/2;
+    const r = items.length === 1 ? 0 : 31;
+    img.style.left = (50 + Math.cos(angle) * r) + '%';
+    img.style.top = (50 + Math.sin(angle) * r) + '%';
+    plateEl.appendChild(img);
+    requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('on')));
+  });
+
+  const ready = items.length >= MIN_COURSES;
+  $('#reserve-btn').disabled = !ready;
+  $('#drawer-reserve').disabled = !ready;
+  $('#reserve-summary').textContent = ready
+    ? `Your menu: ${items.length} courses, ${eur(total)} per guest. Evenings only, two seatings.`
+    : 'Evenings only, two seatings.';
+}
+renderCourses(); renderPlate(false);
+
+/* ---------- Menu rail ---------- */
+$('#rail').innerHTML = COURSES.map(c => `
+  <article class="rail-card">
+    <div class="img-wrap"><img src="${c.img}" alt="${c.name}" loading="lazy" draggable="false"></div>
+    <div class="rc-body"><h3>${c.name}</h3><p>${c.desc}</p>
+      <div class="rc-foot"><span>${eur(c.price)}</span>
+      <button class="add-btn ${plate.has(c.id) ? 'added' : ''}" data-rail="${c.id}" aria-label="Add ${c.name}">+</button></div>
+    </div>
+  </article>`).join('');
+function syncRailButtons(){
+  document.querySelectorAll('[data-rail]').forEach(b => {
+    b.classList.toggle('added', plate.has(b.dataset.rail));
+    b.textContent = plate.has(b.dataset.rail) ? '✓' : '+';
+  });
+}
+document.querySelectorAll('[data-rail]').forEach(b => b.onclick = () => { toggleCourse(b.dataset.rail); syncRailButtons(); });
+const rail = $('#rail');
+$('#rail-next').onclick = () => rail.scrollBy({left: 430, behavior:'smooth'});
+$('#rail-prev').onclick = () => rail.scrollBy({left:-430, behavior:'smooth'});
+let dragging = false, startX = 0, startScroll = 0;
+rail.addEventListener('pointerdown', e => { dragging = true; startX = e.clientX; startScroll = rail.scrollLeft; rail.classList.add('dragging'); });
+addEventListener('pointermove', e => { if(dragging) rail.scrollLeft = startScroll - (e.clientX - startX); });
+addEventListener('pointerup', () => { dragging = false; rail.classList.remove('dragging'); });
+
+/* ---------- Drawer ---------- */
+const drawer = $('#drawer'), shade = $('#drawer-shade');
+function openDrawer(o){ drawer.classList.toggle('on', o); shade.classList.toggle('on', o); }
+$('#cart-btn').onclick = () => openDrawer(true);
+$('#drawer-close').onclick = () => openDrawer(false);
+shade.onclick = () => openDrawer(false);
+addEventListener('keydown', e => { if(e.key === 'Escape') openDrawer(false); });
+
+/* ---------- Reservation ---------- */
+function goReserve(){
+  openDrawer(false);
+  document.querySelector('#reserve').scrollIntoView({behavior:'smooth'});
+  setTimeout(() => $('#r-name').focus({preventScroll:true}), 800);
+}
+$('#reserve-btn').onclick = goReserve;
+$('#drawer-reserve').onclick = goReserve;
+$('#r-date').min = new Date().toISOString().split('T')[0];
+$('#reserve-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const items = [...plate.values()];
+  const total = items.reduce((s,c) => s + c.price, 0);
+  const lines = [
+    'VelvetFork Bistro — Reservation',
+    'Name: ' + $('#r-name').value,
+    'Date: ' + $('#r-date').value + ' at ' + $('#r-time').value,
+    'Guests: ' + $('#r-guests').value,
+  ];
+  if(items.length) lines.push('Tasting menu (' + items.length + ' courses, ' + eur(total) + '/guest): ' + items.map(c => c.name).join(', '));
+  open('https://wa.me/923012481127?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+  toast('Opening WhatsApp with your reservation');
 });
